@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { COLOR, FONT_SIZE } from '@/constants/theme';
+import { COLOR, FONT_SIZE, RADIUS } from '@/constants/theme';
 import { Button } from './Button';
 
 type Props = { tone: 'warn' | 'info'; text: string; action?: { title: string; onPress: () => void } };
@@ -14,8 +14,8 @@ const TONES = {
 export function Banner({ tone, text, action }: Props) {
   const c = TONES[tone];
   return (
-    <View accessibilityRole="alert" style={[styles.banner, { backgroundColor: c.bg, borderColor: c.border }]}>
-      <Text style={[styles.text, { color: c.fg }]}>{text}</Text>
+    <View style={[styles.banner, { backgroundColor: c.bg, borderColor: c.border }]}>
+      <Text accessibilityRole="alert" style={[styles.text, { color: c.fg }]}>{text}</Text>
       {action ? <Button title={action.title} onPress={action.onPress} variant="ghost" small /> : null}
     </View>
   );
@@ -23,12 +23,10 @@ export function Banner({ tone, text, action }: Props) {
 
 const styles = StyleSheet.create({
   banner: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderBottomWidth: 1,
+    padding: 14,
+    borderWidth: 1,
+    borderRadius: RADIUS.field,
   },
-  text: { flex: 1, fontSize: FONT_SIZE.small, lineHeight: 20 },
+  text: { fontSize: FONT_SIZE.small },
 });

@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { MaterialTopTabBarProps } from 'expo-router/js-top-tabs';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { COLOR, FONT_SIZE, MIN_TOUCH } from '@/constants/theme';
+import { COLOR, FONT_SIZE, MIN_TOUCH, PAGE_WIDTH, RADIUS, SPACE } from '@/constants/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -29,10 +29,10 @@ export function BottomNavigation({ state, descriptors, navigateToTab, insets }: 
               accessibilityLabel={label}
               accessibilityState={{ selected }}
               onPress={() => navigateToTab(route.key)}
-              style={styles.item}
+              style={({ pressed }) => [styles.item, (selected || pressed) && styles.highlight]}
             >
-              <Ionicons name={ICONS[route.name] ?? 'ellipse-outline'} size={22} color={color} />
-              <Text style={[styles.label, { color }]}>{label}</Text>
+              <Ionicons name={ICONS[route.name] ?? 'ellipse-outline'} size={24} color={color} />
+              <Text style={[styles.label, { color }, selected && styles.selected]}>{label}</Text>
             </Pressable>
           );
         })}
@@ -43,7 +43,18 @@ export function BottomNavigation({ state, descriptors, navigateToTab, insets }: 
 
 const styles = StyleSheet.create({
   container: { backgroundColor: COLOR.panel, borderTopWidth: 1, borderTopColor: COLOR.line },
-  bar: { flexDirection: 'row' },
-  item: { flex: 1, minHeight: MIN_TOUCH + 8, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  label: { fontSize: FONT_SIZE.caption, fontWeight: '500' },
+  bar: { flexDirection: 'row', width: '100%', maxWidth: PAGE_WIDTH, alignSelf: 'center', gap: SPACE.xs, padding: SPACE.xs },
+  item: {
+    flex: 1,
+    minHeight: MIN_TOUCH + 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACE.xs,
+    paddingHorizontal: SPACE.xs,
+    paddingVertical: SPACE.sm,
+    borderRadius: RADIUS.field,
+  },
+  highlight: { backgroundColor: COLOR.redTint },
+  label: { fontSize: FONT_SIZE.small, fontWeight: '600', textAlign: 'center' },
+  selected: { fontWeight: '700' },
 });

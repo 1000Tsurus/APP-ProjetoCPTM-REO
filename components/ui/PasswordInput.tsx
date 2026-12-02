@@ -1,17 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, TextInputProps, View } from 'react-native';
+import { useState, type ComponentRef, type Ref } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 
-import { COLOR, MIN_TOUCH } from '@/constants/theme';
+import { COLOR, FONT_SIZE, MIN_TOUCH, SPACE } from '@/constants/theme';
 import { fieldInputStyle } from './Field';
 
-/** Campo de senha com botão de olho para mostrar o que foi digitado. */
-export function PasswordInput({ style, onFocus, onBlur, ...rest }: TextInputProps) {
+type Props = TextInputProps & { ref?: Ref<ComponentRef<typeof TextInput>> };
+
+export function PasswordInput({ style, onFocus, onBlur, ref, ...rest }: Props) {
   const [visible, setVisible] = useState(false);
   const [focused, setFocused] = useState(false);
+  const action = visible ? 'Ocultar senha' : 'Mostrar senha';
   return (
     <View style={styles.wrap}>
       <TextInput
+        ref={ref}
         placeholderTextColor={COLOR.textFaint}
         autoCapitalize="none"
         autoCorrect={false}
@@ -26,31 +29,32 @@ export function PasswordInput({ style, onFocus, onBlur, ...rest }: TextInputProp
           setFocused(false);
           onBlur?.(e);
         }}
-        style={[fieldInputStyle, styles.input, focused ? styles.focused : null, style]}
+        style={[fieldInputStyle, focused ? styles.focused : null, style]}
       />
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={visible ? 'Ocultar senha' : 'Mostrar senha'}
+        accessibilityLabel={action}
         onPress={() => setVisible((v) => !v)}
         style={styles.eye}
       >
-        <Ionicons name={visible ? 'eye-off-outline' : 'eye-outline'} size={20} color={COLOR.textDim} />
+        <Ionicons name={visible ? 'eye-off-outline' : 'eye-outline'} size={22} color={COLOR.blue} aria-hidden />
+        <Text style={styles.text}>{action}</Text>
       </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { justifyContent: 'center' },
-  input: { paddingRight: MIN_TOUCH },
+  wrap: { gap: SPACE.xs },
   focused: { borderColor: COLOR.red },
   eye: {
-    position: 'absolute',
-    right: 0,
-    top: 0,
-    bottom: 0,
-    width: MIN_TOUCH,
+    alignSelf: 'flex-start',
+    minHeight: MIN_TOUCH,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: SPACE.sm,
+    paddingHorizontal: SPACE.sm,
+    paddingVertical: SPACE.xs,
   },
+  text: { flexShrink: 1, fontSize: FONT_SIZE.small, fontWeight: '600', color: COLOR.blue },
 });

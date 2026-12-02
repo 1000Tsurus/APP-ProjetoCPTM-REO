@@ -9,7 +9,7 @@ export function taskTitle(task: BatchTask): string {
     case 'transfer':
       return `Transferir para ${task.locationName}`;
     case 'withdraw':
-      return `Retirar · RM ${task.requisitionNumber}`;
+      return `Retirar para a via · Requisição ${task.requisitionNumber}`;
     case 'occurrence':
       return `Ocorrência · ${OCCURRENCE_KIND[task.occurrenceKind]}`;
   }

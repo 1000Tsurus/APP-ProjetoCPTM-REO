@@ -30,12 +30,12 @@ export function OptionPicker({ label, options, value, onChange, placeholder = 'S
       <Label>{label}</Label>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={label}
+        accessibilityLabel={`${label}, ${selected?.label ?? placeholder}`}
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen((o) => !o)}
         style={[styles.box, error ? styles.boxError : null]}
       >
-        <Text style={[styles.value, !selected ? styles.placeholder : null]} numberOfLines={1}>
+        <Text style={[styles.value, !selected ? styles.placeholder : null]}>
           {selected ? selected.label : placeholder}
         </Text>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={COLOR.textDim} />
@@ -73,7 +73,7 @@ export function OptionPicker({ label, options, value, onChange, placeholder = 'S
           </ScrollView>
         </View>
       ) : null}
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
     </View>
   );
 }
@@ -87,9 +87,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
     paddingHorizontal: 12,
+    paddingVertical: 10,
     backgroundColor: COLOR.panelAlt,
     borderWidth: 1,
-    borderColor: COLOR.line,
+    borderColor: COLOR.control,
     borderRadius: RADIUS.field,
   },
   boxError: { borderColor: COLOR.red },
@@ -97,7 +98,7 @@ const styles = StyleSheet.create({
   placeholder: { color: COLOR.textFaint },
   list: { borderWidth: 1, borderColor: COLOR.line, borderRadius: RADIUS.field, backgroundColor: COLOR.panel },
   scroll: { maxHeight: 240 },
-  row: { minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: COLOR.line },
+  row: { minHeight: MIN_TOUCH, justifyContent: 'center', padding: 12, borderBottomWidth: 1, borderBottomColor: COLOR.line },
   rowSelected: { backgroundColor: COLOR.blueTint },
   rowText: { fontSize: FONT_SIZE.base, color: COLOR.text },
   empty: { padding: 12, fontSize: FONT_SIZE.small, color: COLOR.textFaint },

@@ -11,9 +11,10 @@ export const fieldInputStyle = {
   minHeight: MIN_TOUCH,
   backgroundColor: COLOR.panelAlt,
   borderWidth: 1,
-  borderColor: COLOR.line,
+  borderColor: COLOR.control,
   borderRadius: RADIUS.field,
   paddingHorizontal: 12,
+  paddingVertical: 10,
   color: COLOR.text,
   fontSize: FONT_SIZE.base,
 } as const;

@@ -5,8 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EDGES_BELOW_STRIP } from '@/components/StatusStrip';
 
-import { Badge, Button, EmptyState, Panel, SectionTitle } from '@/components/ui';
-import { COLOR, FONT_CODE, FONT_SIZE, SPACE } from '@/constants/theme';
+import { Badge, Button, EmptyState, PageHeading, Panel, SectionTitle } from '@/components/ui';
+import { COLOR, FONT_CODE, FONT_SIZE, PAGE_WIDTH, SPACE } from '@/constants/theme';
 import { errorMessage } from '@/data/api/client';
 import { useSession } from '@/contexts/SessionContext';
 import { discard, listOutbox, subscribeOutbox, type OutboxItem } from '@/data/outbox';
@@ -102,9 +102,9 @@ export default function QueueScreen() {
     <SafeAreaView edges={EDGES_BELOW_STRIP} style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
         <Button title="Voltar" icon="arrow-back" variant="ghost" small onPress={() => router.back()} />
-        <Text style={styles.title}>Fila de envio</Text>
+        <PageHeading title="Fila de envio" />
         <Button
-          title={syncing ? 'Sincronizando…' : 'Sincronizar agora'}
+          title={syncing ? 'Enviando…' : 'Enviar pendências agora'}
           icon="sync-outline"
           disabled={syncing}
           onPress={() => void send()}
@@ -112,8 +112,8 @@ export default function QueueScreen() {
         {note ? <Text style={styles.note}>{note}</Text> : null}
 
         <Panel accent={COLOR.amber} style={styles.panel}>
-          <SectionTitle icon="cloud-upload-outline" title={`Pendentes (${pending.length})`} />
-          {pending.length === 0 ? <EmptyState text="Nada pendente." /> : null}
+          <SectionTitle icon="cloud-upload-outline" title={`Aguardando envio (${pending.length})`} />
+          {pending.length === 0 ? <EmptyState text="Nenhum registro aguardando envio." /> : null}
           {pending.map((i) => (
             <QueueRow key={i.client_uuid} item={i} />
           ))}
@@ -136,8 +136,7 @@ export default function QueueScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLOR.bg },
-  content: { padding: SPACE.lg, gap: SPACE.md },
-  title: { fontSize: 20, fontWeight: '600', color: COLOR.text },
+  content: { width: '100%', maxWidth: PAGE_WIDTH, alignSelf: 'center', padding: SPACE.lg, gap: SPACE.lg },
   panel: { gap: SPACE.sm },
   row: { gap: 4, paddingVertical: SPACE.sm, alignItems: 'flex-start' },
   text: { fontSize: FONT_SIZE.base, color: COLOR.text },

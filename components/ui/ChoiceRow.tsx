@@ -21,8 +21,8 @@ export function ChoiceRow<T extends string>({ label, options, value, onChange }:
           return (
             <Pressable
               key={o.id}
-              accessibilityRole="button"
-              accessibilityState={{ selected: on }}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: on }}
               onPress={() => onChange(o.id)}
               style={[styles.chip, on ? styles.chipOn : null]}
             >
@@ -42,10 +42,12 @@ const styles = StyleSheet.create({
     minHeight: MIN_TOUCH,
     minWidth: MIN_TOUCH,
     justifyContent: 'center',
+    maxWidth: '100%',
     paddingHorizontal: 14,
+    paddingVertical: 10,
     backgroundColor: COLOR.panelAlt,
     borderWidth: 1,
-    borderColor: COLOR.line,
+    borderColor: COLOR.control,
     borderRadius: RADIUS.field,
   },
   chipOn: { backgroundColor: COLOR.blueTint, borderColor: COLOR.blue },

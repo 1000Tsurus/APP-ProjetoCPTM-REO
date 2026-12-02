@@ -1,11 +1,11 @@
 import { type Href, Redirect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRef, useState, type ComponentRef } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BrandHeader, Button, Field, Label, Panel, PasswordInput, SectionTitle } from '@/components/ui';
-import { COLOR, FONT_SIZE, SPACE } from '@/constants/theme';
+import { BrandHeader, Button, Field, Label, PageHeading, Panel, PasswordInput } from '@/components/ui';
+import { COLOR, FONT_SIZE, PAGE_WIDTH, RADIUS, SPACE } from '@/constants/theme';
 import { useSession } from '@/contexts/SessionContext';
 import { errorMessage } from '@/data/api/client';
 
@@ -16,6 +16,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   // Só mostra o formulário depois de restore(): um resultado tardio não pode apagar um login novo.
   if (!ready) {
@@ -46,25 +47,27 @@ export default function LoginScreen() {
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <StatusBar style="light" />
       <ScrollView style={styles.flex} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <SafeAreaView edges={['top']} style={styles.hero}>
-          <BrandHeader onDark />
+        <SafeAreaView edges={['top', 'left', 'right']} style={styles.hero}>
+          <View style={styles.brand}><BrandHeader onDark /></View>
         </SafeAreaView>
-        <View style={styles.body}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.body}>
           <Panel style={styles.form}>
-            <SectionTitle icon="log-in-outline" title="Entrar" />
+            <PageHeading title="Entrar" />
             <Field
               label="Matrícula ou e-mail"
-              mono
               value={identifier}
               onChangeText={setIdentifier}
               autoCapitalize="none"
               autoCorrect={false}
               autoComplete="username"
               returnKeyType="next"
+              submitBehavior="submit"
+              onSubmitEditing={() => passwordRef.current?.focus()}
             />
             <View style={styles.password}>
               <Label>Senha</Label>
               <PasswordInput
+                ref={passwordRef}
                 accessibilityLabel="Senha"
                 value={password}
                 onChangeText={setPassword}
@@ -73,20 +76,15 @@ export default function LoginScreen() {
               />
             </View>
             {error ? (
-              <Text accessibilityRole="alert" style={styles.error}>
-                {error}
-              </Text>
+              <Text accessibilityRole="alert" style={styles.error}>{error}</Text>
             ) : null}
-            <Button title={busy ? 'Entrando…' : 'Entrar'} onPress={submit} disabled={!canSubmit} />
+            <Button title={busy ? 'Entrando…' : 'Entrar'} icon="log-in-outline" onPress={submit} disabled={!canSubmit} />
           </Panel>
-          <Panel>
-            <Text style={styles.firstTitle}>Primeiro acesso?</Text>
-            <Text style={styles.firstText}>
-              O convite vem do administrador, por e-mail. Aceite pelo link recebido e depois entre aqui com a sua
-              matrícula e a senha que você criou.
-            </Text>
-          </Panel>
-        </View>
+          <View style={styles.help}>
+            <Text accessibilityRole="header" style={styles.firstTitle}>Primeiro acesso?</Text>
+            <Text style={styles.firstText}>Abra o convite enviado por e-mail pelo administrador e crie sua senha.</Text>
+          </View>
+        </SafeAreaView>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -96,11 +94,13 @@ const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: COLOR.bg },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: COLOR.bg },
   scroll: { flexGrow: 1 },
-  hero: { backgroundColor: COLOR.red, paddingHorizontal: SPACE.lg, paddingTop: SPACE.xl, paddingBottom: 40 },
-  body: { padding: SPACE.lg, gap: SPACE.md, marginTop: -24 },
-  form: { gap: SPACE.md },
-  password: { gap: 6 },
-  error: { color: COLOR.red, fontSize: FONT_SIZE.small },
-  firstTitle: { fontSize: FONT_SIZE.base, fontWeight: '600', color: COLOR.text, marginBottom: 4 },
-  firstText: { fontSize: FONT_SIZE.small, color: COLOR.textDim, lineHeight: 20 },
+  hero: { backgroundColor: COLOR.redDeep },
+  brand: { width: '100%', maxWidth: PAGE_WIDTH, alignSelf: 'center', padding: SPACE.lg },
+  body: { width: '100%', maxWidth: PAGE_WIDTH, alignSelf: 'center', padding: SPACE.lg, gap: SPACE.lg },
+  form: { gap: SPACE.lg },
+  password: { gap: SPACE.sm },
+  error: { color: COLOR.red, backgroundColor: COLOR.redTint, fontSize: FONT_SIZE.small, padding: SPACE.md, borderRadius: RADIUS.field },
+  help: { gap: SPACE.xs, paddingHorizontal: SPACE.sm },
+  firstTitle: { fontSize: FONT_SIZE.base, fontWeight: '700', color: COLOR.text },
+  firstText: { fontSize: FONT_SIZE.small, color: COLOR.textDim },
 });

@@ -1,12 +1,12 @@
 import { type Href, Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EDGES_BELOW_STRIP } from '@/components/StatusStrip';
 
-import { Banner, Button, ChoiceRow, Field, OptionPicker, Panel } from '@/components/ui';
-import { COLOR, FONT_CODE, FONT_SIZE, SPACE } from '@/constants/theme';
+import { Banner, Button, ChoiceRow, Field, OptionPicker, PageHeading, Panel } from '@/components/ui';
+import { COLOR, PAGE_WIDTH, SPACE } from '@/constants/theme';
 import { useSession } from '@/contexts/SessionContext';
 import type { ConservationState, InspectionResult, MoistureLevel, SpeciesRead } from '@/data/api/types';
 import { canInspect } from '@/data/auth-store';
@@ -124,8 +124,7 @@ export default function InspectScreen() {
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Button title="Voltar" icon="arrow-back" variant="ghost" small onPress={() => router.back()} />
-          <Text style={styles.title}>Inspecionar</Text>
-          <Text style={[styles.tag, { fontFamily: FONT_CODE }]}>{tag}</Text>
+          <PageHeading title="Inspecionar dormente" description={`Tag: ${tag}`} />
           <Panel style={styles.panel}>
             <ChoiceRow label="Conservação" options={CONSERVATION_OPTIONS} value={conservation} onChange={setConservation} />
             <ChoiceRow label="Rachaduras" options={YES_NO} value={cracks} onChange={setCracks} />
@@ -165,8 +164,6 @@ export default function InspectScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLOR.bg },
   flex: { flex: 1 },
-  content: { padding: SPACE.lg, gap: SPACE.md },
-  title: { fontSize: 20, fontWeight: '600', color: COLOR.text },
-  tag: { fontSize: FONT_SIZE.base, color: COLOR.textDim },
+  content: { width: '100%', maxWidth: PAGE_WIDTH, alignSelf: 'center', padding: SPACE.lg, gap: SPACE.lg },
   panel: { gap: SPACE.md },
 });

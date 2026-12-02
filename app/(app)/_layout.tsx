@@ -16,7 +16,7 @@ export default function OperationLayout() {
   if (!user) return <Redirect href="/login" />;
   return (
     <View style={{ flex: 1, backgroundColor: COLOR.bg }}>
-      <SafeAreaView edges={['top']} style={{ backgroundColor: COLOR.panel }}>
+      <SafeAreaView edges={['top', 'left', 'right']} style={{ backgroundColor: COLOR.panel, borderBottomWidth: 1, borderBottomColor: COLOR.line }}>
         <StatusStrip />
       </SafeAreaView>
       <View style={{ flex: 1 }}>

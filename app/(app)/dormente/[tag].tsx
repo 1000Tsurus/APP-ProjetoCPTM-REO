@@ -6,8 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { EDGES_BELOW_STRIP } from '@/components/StatusStrip';
 
 import { HistoryList } from '@/components/sleeper/HistoryList';
-import { Badge, Banner, Button, EmptyState, Label, Panel, SectionTitle } from '@/components/ui';
-import { COLOR, FONT_CODE, FONT_SIZE, SPACE } from '@/constants/theme';
+import { Badge, Banner, Button, EmptyState, Label, PageHeading, Panel, SectionTitle } from '@/components/ui';
+import { COLOR, FONT_CODE, FONT_SIZE, PAGE_WIDTH, SPACE } from '@/constants/theme';
 import { useSession } from '@/contexts/SessionContext';
 import { errorMessage, NetworkError } from '@/data/api/client';
 import { getSleeperHistory } from '@/data/api/endpoints';
@@ -123,7 +123,7 @@ export default function SleeperScreen() {
     <SafeAreaView edges={EDGES_BELOW_STRIP} style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
         <Button title="Voltar" icon="arrow-back" variant="ghost" small onPress={() => router.back()} />
-        <Text style={[styles.tag, { fontFamily: FONT_CODE }]}>{tag}</Text>
+        <PageHeading title="Dados do dormente" description={`Tag: ${tag}`} />
 
         {showActions ? (
           <View style={styles.actions}>
@@ -222,8 +222,7 @@ export default function SleeperScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLOR.bg },
-  content: { padding: SPACE.lg, gap: SPACE.md },
-  tag: { fontSize: 20, fontWeight: '600', color: COLOR.text },
+  content: { width: '100%', maxWidth: PAGE_WIDTH, alignSelf: 'center', padding: SPACE.lg, gap: SPACE.lg },
   panel: { gap: SPACE.sm },
   info: { gap: 2 },
   text: { fontSize: FONT_SIZE.base, color: COLOR.text },

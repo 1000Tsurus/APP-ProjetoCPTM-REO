@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   logo: { height: 30, width: 90 },
   card: { backgroundColor: '#FFFFFF', borderRadius: RADIUS.panel, paddingHorizontal: 10, paddingVertical: 6 },
-  divider: { borderLeftWidth: 1, paddingLeft: 12 },
-  name: { fontSize: FONT_SIZE.small, fontWeight: '700', lineHeight: 17 },
+  divider: { flex: 1, borderLeftWidth: 1, paddingLeft: 12, gap: 2 },
+  name: { fontSize: FONT_SIZE.base, fontWeight: '700' },
   sub: { fontSize: FONT_SIZE.caption },
 });

@@ -5,8 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ReaderSettings } from '@/components/ReaderSettings';
 import { EDGES_BELOW_STRIP } from '@/components/StatusStrip';
 
-import { Badge, Button, Label, Panel, SectionTitle } from '@/components/ui';
-import { COLOR, FONT_CODE, FONT_SIZE, SPACE } from '@/constants/theme';
+import { Badge, Button, Label, PageHeading, Panel, SectionTitle } from '@/components/ui';
+import { COLOR, FONT_CODE, FONT_SIZE, PAGE_WIDTH, SPACE } from '@/constants/theme';
 import { useSession } from '@/contexts/SessionContext';
 import { label, ROLE_LABEL } from '@/data/labels';
 import { useSync } from '@/data/use-sync';
@@ -20,12 +20,11 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView edges={EDGES_BELOW_STRIP} style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
+        <PageHeading title="Meu perfil" />
         <Panel style={styles.panel}>
-          <Label>Nome</Label>
-          <Text style={styles.text}>{user?.name}</Text>
+          <Text accessibilityRole="header" style={styles.name}>{user?.name}</Text>
           <Label>Matrícula</Label>
           <Text style={[styles.text, { fontFamily: FONT_CODE }]}>{user?.registration}</Text>
-          <Label>Papel</Label>
           {user ? <Badge text={label(ROLE_LABEL, user.role)} tone="info" /> : null}
         </Panel>
 
@@ -33,18 +32,18 @@ export default function ProfileScreen() {
 
         <Panel style={styles.panel}>
           <SectionTitle icon="cloud-upload-outline" title="Fila de envio" />
-          <Text style={styles.text}>Pendentes: {pending}</Text>
+          <Text style={styles.text}>Aguardando envio: {pending}</Text>
           <Text style={styles.text}>Rejeitados: {rejected}</Text>
-          <Button title="Ver fila" variant="ghost" small onPress={() => router.push('/fila' as Href)} />
+          <Button title="Ver fila de envio" variant="ghost" icon="list-outline" onPress={() => router.push('/fila' as Href)} />
+          <Button
+            title={syncing ? 'Enviando…' : 'Enviar pendências agora'}
+            icon="sync-outline"
+            disabled={syncing}
+            onPress={() => void syncNow()}
+          />
         </Panel>
 
-        <Button
-          title={syncing ? 'Sincronizando...' : 'Sincronizar agora'}
-          icon="sync-outline"
-          disabled={syncing}
-          onPress={() => void syncNow()}
-        />
-        <Button title="Sair" variant="ghost" icon="log-out-outline" onPress={() => void signOut()} />
+        <Button title="Sair da conta" variant="ghost" icon="log-out-outline" onPress={() => void signOut()} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -52,7 +51,8 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLOR.bg },
-  content: { padding: SPACE.lg, gap: SPACE.md },
-  panel: { gap: SPACE.xs },
-  text: { fontSize: FONT_SIZE.base, color: COLOR.text, marginBottom: SPACE.sm },
+  content: { width: '100%', maxWidth: PAGE_WIDTH, alignSelf: 'center', padding: SPACE.lg, gap: SPACE.lg },
+  panel: { gap: SPACE.sm },
+  name: { fontSize: FONT_SIZE.section, fontWeight: '700', color: COLOR.text },
+  text: { fontSize: FONT_SIZE.base, color: COLOR.text },
 });

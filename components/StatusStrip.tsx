@@ -1,7 +1,8 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { COLOR, FONT_SIZE, MIN_TOUCH } from '@/constants/theme';
+import { COLOR, FONT_SIZE, MIN_TOUCH, PAGE_WIDTH, RADIUS, SPACE } from '@/constants/theme';
 import { useReader } from '@/contexts/ReaderContext';
 import { useReaderStatus } from '@/contexts/useReaderStatus';
 import { useSession } from '@/contexts/SessionContext';
@@ -17,7 +18,7 @@ const TONE = {
   error: { bg: COLOR.redTint, fg: COLOR.red },
 } as const;
 
-/** Faixa fina no topo: leitor à esquerda (toque reconecta), envio à direita (toque abre a Fila). */
+/** Status do leitor e dos registros, com acesso à reconexão e à fila. */
 export function StatusStrip() {
   const router = useRouter();
   const reader = useReader();
@@ -27,28 +28,29 @@ export function StatusStrip() {
 
   const sync = syncStatusText({ pending, rejected, offline, syncing, lastOkAt, now: new Date() });
   const tone = TONE[sync.tone];
+  const readerLabel = readerText.replace(/^[●○] /, '');
+  const readerColor = readerStatus === 'disconnected' ? COLOR.amber : COLOR.textDim;
 
   return (
     <View style={styles.strip}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Leitor de tags"
+        accessibilityLabel={`Leitor de tags, ${readerLabel}`}
+        accessibilityHint="Tenta reconectar o leitor"
         onPress={() => void reader.reconnect()}
-        style={styles.left}
+        style={[styles.item, styles.reader]}
       >
-        <Text style={[styles.text, readerStatus === 'disconnected' ? { color: COLOR.amber } : null]} numberOfLines={1}>
-          {readerText}
-        </Text>
+        <Ionicons name="scan-outline" size={19} color={readerColor} />
+        <Text style={[styles.text, { color: readerColor }]}>Leitor: {readerLabel.toLocaleLowerCase('pt-BR')}</Text>
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Fila de envio"
+        accessibilityLabel={`Fila de envio, ${sync.text}`}
         onPress={() => router.push('/fila')}
-        style={[styles.right, { backgroundColor: tone.bg }]}
+        style={[styles.item, { backgroundColor: tone.bg }]}
       >
-        <Text style={[styles.text, { color: tone.fg, fontWeight: '600' }]} numberOfLines={1}>
-          {sync.text}
-        </Text>
+        <Ionicons name="cloud-upload-outline" size={19} color={tone.fg} />
+        <Text style={[styles.text, { color: tone.fg }]}>{sync.text}</Text>
       </Pressable>
     </View>
   );
@@ -57,14 +59,24 @@ export function StatusStrip() {
 const styles = StyleSheet.create({
   strip: {
     flexDirection: 'row',
-    alignItems: 'stretch',
-    justifyContent: 'space-between',
-    minHeight: MIN_TOUCH - 8,
+    width: '100%',
+    maxWidth: PAGE_WIDTH,
+    alignSelf: 'center',
+    gap: SPACE.sm,
+    paddingHorizontal: SPACE.lg,
+    paddingVertical: SPACE.sm,
     backgroundColor: COLOR.panel,
-    borderBottomWidth: 1,
-    borderBottomColor: COLOR.line,
   },
-  left: { justifyContent: 'center', paddingHorizontal: 16, flexShrink: 1 },
-  right: { justifyContent: 'center', paddingHorizontal: 16, flexShrink: 1 },
-  text: { fontSize: FONT_SIZE.small, color: COLOR.textDim },
+  item: {
+    flex: 1,
+    minHeight: MIN_TOUCH,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACE.sm,
+    paddingHorizontal: SPACE.sm,
+    paddingVertical: SPACE.sm,
+    borderRadius: RADIUS.field,
+  },
+  reader: { backgroundColor: COLOR.panelAlt, borderWidth: 1, borderColor: COLOR.line },
+  text: { flex: 1, fontSize: FONT_SIZE.caption, fontWeight: '600' },
 });

@@ -5,6 +5,7 @@ export { Button } from './Button';
 export { EmptyState } from './EmptyState';
 export { Field } from './Field';
 export { Label } from './Label';
+export { PageHeading } from './PageHeading';
 export { Panel } from './Panel';
 export { PasswordInput } from './PasswordInput';
 export { SectionTitle } from './SectionTitle';

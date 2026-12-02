@@ -70,7 +70,7 @@ export function BatchPrepare({ kind, userId, onStart }: Props) {
           <>
             {recent.length > 0 ? (
               <ChoiceRow
-                label="Últimos usados"
+                label="Locais usados recentemente"
                 options={recent.map((l) => ({ id: l.id, label: l.name }))}
                 value={locationId}
                 onChange={setLocationId}
@@ -98,7 +98,7 @@ export function BatchPrepare({ kind, userId, onStart }: Props) {
         {kind === 'occurrence' ? (
           <>
             <ChoiceRow
-              label="Tipo"
+              label="Tipo de ocorrência"
               options={KINDS}
               value={occKind}
               onChange={(k) => {
@@ -114,12 +114,12 @@ export function BatchPrepare({ kind, userId, onStart }: Props) {
                 onChange={setPhrase}
               />
             ) : null}
-            <Field label="Texto livre (opcional com frase)" value={free} onChangeText={setFree} multiline maxLength={2000} />
+            <Field label="Descrição (opcional se escolher uma frase)" value={free} onChangeText={setFree} multiline maxLength={2000} />
           </>
         ) : null}
       </Panel>
       {error ? <Banner tone="warn" text={error} /> : null}
-      <Button title="Começar a ler" icon="scan" onPress={start} />
+      <Button title="Começar a ler etiquetas" icon="scan" onPress={start} />
     </>
   );
 }

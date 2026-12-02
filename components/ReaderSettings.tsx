@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button, Panel, SectionTitle } from '@/components/ui';
-import { COLOR, FONT_CODE, FONT_SIZE, SPACE } from '@/constants/theme';
+import { COLOR, FONT_CODE, FONT_SIZE, MIN_TOUCH, SPACE } from '@/constants/theme';
 import { useReader, useReaderSettings, type ReaderHandle } from '@/contexts/ReaderContext';
 import { useReaderStatus } from '@/contexts/useReaderStatus';
 import { sortBonded } from '@/data/reader/bonded';
@@ -55,7 +55,7 @@ export function ReaderSettings() {
 
   return (
     <Panel style={styles.panel}>
-      <SectionTitle icon="radio-outline" title="Leitor" />
+      <SectionTitle icon="radio-outline" title="Leitor de etiquetas" />
       <Text style={styles.text}>{text}</Text>
       {reason ? <Text style={styles.text}>{reason}</Text> : null}
       {saved ? (
@@ -92,6 +92,7 @@ export function ReaderSettings() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Usar ${d.name}`}
+            style={styles.useButton}
             onPress={() => {
               setDevices(null);
               choose({ address: d.address, name: d.name }).catch(() => setMessage('Não foi possível salvar o leitor.'));
@@ -112,5 +113,6 @@ const styles = StyleSheet.create({
   name: { fontSize: FONT_SIZE.base, color: COLOR.text, fontWeight: '600' },
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingVertical: SPACE.sm },
-  use: { fontSize: FONT_SIZE.base, color: COLOR.blue, fontWeight: '600', padding: SPACE.sm },
+  useButton: { minHeight: MIN_TOUCH, maxWidth: '42%', padding: SPACE.sm, justifyContent: 'center' },
+  use: { fontSize: FONT_SIZE.base, color: COLOR.blue, fontWeight: '600' },
 });

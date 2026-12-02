@@ -1,13 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { type Href, useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EDGES_BELOW_STRIP } from '@/components/StatusStrip';
 import { TagSearchField } from '@/components/batch/TagSearchField';
-import { Panel } from '@/components/ui';
-import { COLOR, FONT_CODE, FONT_SIZE, MIN_TOUCH, SPACE } from '@/constants/theme';
+import { PageHeading, Panel } from '@/components/ui';
+import { COLOR, FONT_CODE, FONT_SIZE, MIN_TOUCH, PAGE_WIDTH, SPACE } from '@/constants/theme';
 import { useSession } from '@/contexts/SessionContext';
 import { listIncomplete, type IncompleteEntry } from '@/data/incomplete';
 import { isValidTag, normalizeTag } from '@/data/tag';
@@ -38,14 +38,17 @@ export default function ConsultScreen() {
 
   function openSleeper(raw: string) {
     const tag = normalizeTag(raw);
-    if (!isValidTag(tag)) return;
+    if (!isValidTag(tag)) return 'Confira a tag digitada ou escolha um resultado da busca pela ata.';
     router.push(`/dormente/${encodeURIComponent(tag)}` as Href);
   }
 
   return (
     <SafeAreaView edges={EDGES_BELOW_STRIP} style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <TagSearchField onRead={openSleeper} />
+        <PageHeading title="Consultar dormente" description="Para buscar pela ata, digite o número e escolha um resultado." />
+        <Panel>
+          <TagSearchField onRead={openSleeper} submitLabel="Consultar tag" />
+        </Panel>
         {incomplete.length > 0 ? (
           <Panel style={styles.panel}>
             <Pressable
@@ -66,9 +69,7 @@ export default function ConsultScreen() {
                     style={styles.item}
                   >
                     <Text style={[styles.tag, { fontFamily: FONT_CODE }]}>{e.tag}</Text>
-                    <View>
-                      <Ionicons name="chevron-forward" size={18} color={COLOR.textFaint} />
-                    </View>
+                    <Ionicons name="chevron-forward" size={20} color={COLOR.textDim} />
                   </Pressable>
                 ))
               : null}
@@ -81,17 +82,19 @@ export default function ConsultScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLOR.bg },
-  content: { padding: SPACE.lg, gap: SPACE.md },
+  content: { width: '100%', maxWidth: PAGE_WIDTH, alignSelf: 'center', padding: SPACE.lg, gap: SPACE.lg },
   panel: { gap: SPACE.xs },
-  header: { minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  headerText: { fontSize: FONT_SIZE.base, fontWeight: '600', color: COLOR.text },
+  header: { minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
+  headerText: { flex: 1, fontSize: FONT_SIZE.base, fontWeight: '700', color: COLOR.text },
   item: {
     minHeight: MIN_TOUCH,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: SPACE.sm,
+    paddingVertical: SPACE.sm,
     borderTopWidth: 1,
     borderTopColor: COLOR.line,
   },
-  tag: { fontSize: FONT_SIZE.base, color: COLOR.text },
+  tag: { flex: 1, fontSize: FONT_SIZE.base, color: COLOR.text },
 });
