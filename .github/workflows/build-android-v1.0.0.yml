@@ -1,0 +1,45 @@
+name: Build Android v1.0.0
+on:
+  push:
+    branches:
+      - build-android-8354161
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      CI: '1'
+      EXPO_OFFLINE: '1'
+      EXPO_USE_PRECOMPILED_MODULES: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 835416118176d7ebb88f6adb701e32a7e825889c
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Prepare Android
+        run: |
+          npm ci --no-audit --no-fund
+          npx expo prebuild --no-install --platform android
+      - name: Assemble release APK
+        working-directory: android
+        run: |
+          sed -i '/^        release {/,/^        }/ s/signingConfig signingConfigs.debug/signingConfig null/' app/build.gradle
+          ./gradlew :app:assembleRelease --no-daemon --console=plain -Pkotlin.compiler.execution.strategy=in-process
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reo-unsigned-release
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
